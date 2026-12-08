@@ -1,60 +1,49 @@
-var express = require("express"); //importation du module express qui est  un framework pour créer des applications web
-var router = express.Router(); //creation d'une instance du routeur
+const express = require("express");
+const Categorie = require("../models/categorie");
+const { asyncHandler, isValidId, pick } = require("./helpers");
+const { protect, adminOnly } = require("../middleware/auth");
 
-// Créer une instance de categorie. route -->controller -->model -->mongodbi
-const Categorie = require("../models/categorie"); //model interoger a mongodbi
+const router = express.Router();
+const fields = ["nomcategorie", "imagecategorie"];
 
-// afficher la liste des categories. async & await permet d'attendre que la reponse de la base de donnee soit recue  maye5dem ken ki tjih data khater el database mta3na bel cloud
-router.get("/", async (req, res) => {
-  try {
-    const cat = await Categorie.find({}, null, { sort: { _id: -1 } });
-    res.status(200).json(cat);
-  } catch (error) {
-    res.status(404).json({ message: error.message });
-  }
-});
-// créer un nouvelle catégorie
-router.post("/", async (req, res) => {
-  const { nomcategorie, imagecategorie } = req.body; // les donner eli bech yjouna men body bech nasna3 bihom categorie jdida
-  const newCategorie = new Categorie({
-    //nou9sod el model categorie w n3adiw l variable
-    nomcategorie: nomcategorie,
-    imagecategorie: imagecategorie,
-  });
-  try {
-    await newCategorie.save(); //  kima save fi mongodbi tconnecter avec la base de donnee w t3adi l data
-    res.status(200).json(newCategorie); //  3adiw l newCategorie  200 ok
-  } catch (error) {
-    res.status(404).json({ message: error.message }); // 404 error 404
-  }
-});
+router.post("/", protect, adminOnly, asyncHandler(async (req, res) => {
+  const categorie = await Categorie.create(pick(req.body, fields));
+  res.status(201).json(categorie);
+}));
 
-// chercher une catégorie
-router.get("/:categorieId", async (req, res) => {
-  try {
-    const cat = await Categorie.findById(req.params.categorieId);
-    res.status(200).json(cat);
-  } catch (error) {
-    res.status(404).json({ message: error.message });
-  }
-});
+router.get("/", asyncHandler(async (req, res) => {
+  res.json(await Categorie.find().sort({ nomcategorie: 1 }));
+}));
 
-router.put("/:categorieId", async (req, res) => {
-  try {
-    const cat1 = await Categorie.findByIdAndUpdate(
-      req.params.categorieId,
-      { $set: req.body },
-      { new: true },
-    );
-    res.status(200).json(cat1);
-  } catch (error) {
-    res.status(404).json({ message: error.message });
+router.get("/:id", asyncHandler(async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid category id" });
   }
-});
-// Supprimer une catégorie
-router.delete("/:categorieId", async (req, res) => {
-  const id = req.params.categorieId;
-  await Categorie.findByIdAndDelete(id);
-  res.json({ message: "categorie deleted successfully." });
-});
+  const categorie = await Categorie.findById(req.params.id);
+  if (!categorie) return res.status(404).json({ message: "Category not found" });
+  res.json(categorie);
+}));
+
+router.put("/:id", protect, adminOnly, asyncHandler(async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid category id" });
+  }
+  const categorie = await Categorie.findByIdAndUpdate(
+    req.params.id,
+    pick(req.body, fields),
+    { new: true, runValidators: true },
+  );
+  if (!categorie) return res.status(404).json({ message: "Category not found" });
+  res.json(categorie);
+}));
+
+router.delete("/:id", protect, adminOnly, asyncHandler(async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid category id" });
+  }
+  const categorie = await Categorie.findByIdAndDelete(req.params.id);
+  if (!categorie) return res.status(404).json({ message: "Category not found" });
+  res.status(204).send();
+}));
+
 module.exports = router;

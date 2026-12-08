@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    image: blidaouiibtihel/ecommerce:backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MONGODB_URI: ${MONGODB_URI}
+
+  frontend:
+    build:
+      context: ./FrontEcomerce
+      args:
+        VITE_API_URL: http://localhost:3001/api
+    image: blidaouiibtihel/ecommerce:frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"

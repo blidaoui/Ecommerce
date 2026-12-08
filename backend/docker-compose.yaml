@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: ./backend
+    image: blidaouiibtihel/ecommerce:backend
+    restart: always
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MONGODB_URI: ${MONGODB_URI}
