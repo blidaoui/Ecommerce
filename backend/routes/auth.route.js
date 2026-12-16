@@ -34,7 +34,11 @@ router.post("/register", async (req, res) => {
     const user = new User({ name, email, password });
     const token = user.generateVerifyToken();
     await user.save();
-    await sendVerificationEmail(email, name, token);
+    try {
+      await sendVerificationEmail(email, name, token);
+    } catch (mailErr) {
+      console.error("Email send failed:", mailErr.message);
+    }
     res.status(201).json({ message: "Registration successful! Please check your email to verify your account." });
   } catch (err) {
     res.status(500).json({ message: err.message });

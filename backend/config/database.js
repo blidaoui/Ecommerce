@@ -9,7 +9,7 @@ async function connectDatabase() {
 
   if (mongoose.connection.readyState === 1) return mongoose;
   if (!connectionPromise) {
-    connectionPromise = mongoose.connect(uri)
+    connectionPromise = mongoose.connect(uri, { tls: true, retryWrites: false })
       .then(() => {
         console.log("Connected to MongoDB");
         return mongoose;
