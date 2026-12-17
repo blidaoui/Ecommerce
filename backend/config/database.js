@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 let connectionPromise;
 
 async function connectDatabase() {
-  const uri = process.env.MONGODB_URI || process.env.db_cloud;
+  const uri = process.env.DATABASE_URL || process.env.db_cloud;
   if (!uri) {
     throw new Error("Set MONGODB_URI in backend/.env");
   }
