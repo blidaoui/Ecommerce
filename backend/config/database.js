@@ -1,17 +1,26 @@
 const mongoose = require("mongoose");
+
 let connectionPromise;
 
 async function connectDatabase() {
   const uri = process.env.DATABASE_URL || process.env.db_cloud;
+
   if (!uri) {
-    throw new Error("Set MONGODB_URI in backend/.env");
+    throw new Error("Set DATABASE_URL in backend/.env");
   }
 
-  if (mongoose.connection.readyState === 1) return mongoose;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
+
   if (!connectionPromise) {
-    connectionPromise = mongoose.connect(uri, { tls: true, retryWrites: false })
+    connectionPromise = mongoose.connect(uri, {
+      tls: true,
+      retryWrites: true,
+      serverSelectionTimeoutMS: 10000,
+    })
       .then(() => {
-        console.log("Connected to MongoDB");
+        console.log("Connected to MongoDB Atlas:", mongoose.connection.host);
         return mongoose;
       })
       .catch((error) => {
@@ -19,6 +28,7 @@ async function connectDatabase() {
         throw error;
       });
   }
+
   return connectionPromise;
 }
 
